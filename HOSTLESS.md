@@ -1,24 +1,23 @@
-# Deploy on Hostless
+# Deploy stock Lampac on Hostless
 
-Use the branch `hostless` of LETSMUF/lampac. The upstream main branch is unmodified.
-This profile reuses the published upstream image for commit 5e9e791, pinned by digest.
-No .NET compilation or dependency installation runs on Hostless.
+Use branch hostless, Dockerfile.hostless and hostless.yaml. The upstream main branch
+is unchanged. The pinned official image is reused without recompiling.
 
-In the existing app, select the hostless deploy branch. Use the root hostless.yaml
-and Dockerfile.hostless. Leave the start command empty (use image entrypoint).
-Use one 0.5 vCPU / 1024 MB replica, no disk, no review apps. Confirm the dashboard
-shows EUR 0.00 before deploying. Set PORT=9118 if needed; the entrypoint reads
-the actual PORT provided by the platform. Set LAMPAC_ADMIN_PASSWORD as a private
-environment variable, not in this repository. If omitted, a random password is
-generated on startup and stored only inside the container. Never share secrets.
+All upstream module manifests and configuration defaults are preserved. No
+additional module skip list, browser disable switch or memory tuning is applied.
+Modules disabled by the upstream distribution remain in their upstream state.
+Only the listener (when no init.yaml is present), writable runtime location and
+root password handling are adapted to hosting. Set a strong private
+LAMPAC_ADMIN_PASSWORD environment variable if needed; never commit secrets.
 
-After deployment, verify the public HTTPS address plus /version?type=hash.
-Check /admin and runtime logs; no browser-assisted providers, torrents or
-transcoding are enabled by this low-memory profile. Only use authorized media.
-This is a test deployment, not a hardened public service; do not share the URL.
+Keep one 0.5 vCPU / 1024 MB replica, no disk, and confirm EUR 0.00 before deployment.
+Leave start command empty and use PORT=9118 unless the platform requires another
+port. Verify the HTTPS address and /version?type=hash after deployment.
+Do not expose the service publicly without configuring appropriate access
+controls. Only use authorized media.
 
-Hostless root is read-only. The launcher copies the application into
-/app/.cache/lampac (2 GiB ephemeral limit). Settings, cache and databases are
-NOT persistent across restarts. The startup script regenerates the config.
-Actual scratch permissions, size, module startup and 1 GiB runtime viability
-must be verified on Hostless. This profile is not a guarantee of successful deployment.
+Hostless has a read-only root filesystem. The launcher copies the application
+to /app/.cache/lampac; the scratch limit is 2 GiB and contents are ephemeral.
+Actual disk permissions, space, platform restrictions, and stock application
+memory requirements have not been tested. A 1 GiB instance may be insufficient.
+No persistent storage or paid resources are configured.
