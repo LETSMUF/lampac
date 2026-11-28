@@ -1,0 +1,10 @@
+# Use the exact upstream image corresponding to the original deployment.
+FROM ghcr.io/lampac-nextgen/lampac@sha256:2933c96410cf0affed9e904d95991fee32807fe119bce45bccaf88acb6c4b785
+USER root
+RUN mkdir -p /app/.cache && chown 1000:1000 /app/.cache
+COPY --chmod=755 hostless-start.sh /usr/local/bin/hostless-start
+ENV DOTNET_GCConserveMemory=7
+WORKDIR /lampac
+EXPOSE 9118
+USER 1000:1000
+ENTRYPOINT ["/usr/local/bin/hostless-start"]
