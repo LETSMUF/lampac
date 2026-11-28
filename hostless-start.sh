@@ -38,40 +38,18 @@ fi
 chmod 600 passwd
 unset LAMPAC_ADMIN_PASSWORD
 
-# Minimal runtime profile: avoid browser processes, torrent services and
-# transcoding on a single 1 GiB instance. Keep upstream source unchanged.
-rm -f init.yaml
-cat > init.conf <<EOF
-{
-  "listen": {"ip": "0.0.0.0", "port": $port, "scheme": "https", "version": true},
-  "lowMemoryMode": true,
-  "serilog": false,
-  "chromium": {"enable": false},
-  "firefox": {"enable": false},
-  "openstat": {"enable": false},
-  "WAF": {"enable": true},
-  "BaseModule": {
-    "SkipModules": [
-      "Catalog", "DLNA", "JacRed", "Sync", "TimeCode", "TorrServer",
-      "Tracks", "Transcoding", "GStreamer", "WebLog", "CacheMedia",
-      "ForkPlayerXML", "MsxNative", "Potok", "TelegramAuth",
-      "TelegramAuthBot", "QRAuth", "SeriesNotify"
-    ]
-  },
-  "LampaWeb": {
-    "initPlugins": {
-      "pirate_store": false, "jacred": false, "torrserver": false,
-      "timecode": false
-    }
-  }
-}
+# Preserve all upstream settings and manifests. Only adapt the network
+# listener to the hosting platform; existing configuration is never replaced.
+if [ ! -e init.yaml ]; then
+    cat > init.yaml <<EOF
+listen:
+  ip: "0.0.0.0"
+  port: $port
+  scheme: "https"
 EOF
-
-# AdminPanel is disabled in the upstream manifest. Enable it in the ephemeral
-# copy only; the password is controlled by the runtime secret above.
-if [ -f module/AdminPanel/manifest.json ]; then
-    sed -i 's/"enable"[[:space:]]*:[[:space:]]*false/"enable": true/' module/AdminPanel/manifest.json
+else
+    echo "Existing init.yaml preserved; ensure its listener matches PORT=$port"
 fi
 
-echo "Starting Lampac on port $port (ephemeral storage, low-memory profile)"
+echo "Starting stock Lampac on port $port (ephemeral storage)"
 exec /usr/share/dotnet/dotnet "$work/Core.dll"
