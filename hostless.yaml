@@ -1,0 +1,19 @@
+# Free allocation: one replica; no extra workers, disks or cron jobs.
+build:
+  system: docker
+  min_cpu: 0.5
+  max_cpu: 2
+  min_memory: 512
+  max_memory: 2048
+dockerfile_path: Dockerfile.hostless
+working_directory: /
+scaling:
+  min_cpu: 0.5
+  max_cpu: 0.5
+  min_memory: 1024
+  max_memory: 1024
+  min_replicas: 1
+  max_replicas: 1
+health_check:
+  type: tcp
+  interval_in_seconds: 10
